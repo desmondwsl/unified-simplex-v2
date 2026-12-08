@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Model checkpoints & cached datasets
+*.pt
+*.pth
+*.safetensors
+*.bin
+fineweb_edu_*.pt
+
+# Triton / TorchInductor caches
+.triton/
+torchinductor_*/
+
+# LaTeX build artifacts
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.bbl
+paper/*.blg
+paper/*.toc
+paper/*.synctex.gz
+
+# OS & Editors
+.DS_Store
+.vscode/
+.idea/
