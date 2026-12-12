@@ -2,6 +2,9 @@
 
 **Row-Stochastic Concept Simplex Operators for 0%-Attention Sequence Modeling and Test-Time Multi-Hop Reasoning**
 
+**Author:** WONG SZE LAM (The Chinese University of Hong Kong)  
+**Paper:** [PDF (`paper/main.pdf`)](paper/main.pdf) | [LaTeX Source (`paper/main.tex`)](paper/main.tex)
+
 `UnifiedSimplexV2` is a **0%-attention, $O(1)$-memory** sequence architecture that replaces softmax self-attention with a learned, causal, row-stochastic Markov transition operator $S_t \in \mathbb{R}^{K \times K}$ over a shared concept probability simplex $\Delta^K$. Inside every layer, the model runs $T$ parallel steps of damped Personalized PageRank / Mirror Descent with a strict $L_1$ Banach contraction guarantee ($L = 1 - \eta\alpha < 1$), enabling native test-time reasoning depth scaling without emitting extra Chain-of-Thought tokens.
 
 ---
@@ -45,7 +48,7 @@ All $124\text{M}$-parameter language modeling experiments were run on a single N
 Requires Python 3.10+, CUDA 12.1+, PyTorch 2.4+, and Triton 3.0+.
 
 ```bash
-git clone https://github.com/<your-handle>/unified-simplex-v2.git
+git clone https://github.com/desmondwsl/unified-simplex-v2.git
 cd unified-simplex-v2
 pip install -r requirements.txt
 ```
@@ -84,7 +87,7 @@ python scripts/generate_124m.py
 ```bibtex
 @article{unifiedsimplexv2_2026,
   title   = {UnifiedSimplexV2: Row-Stochastic Concept Simplex Operators for 0\%-Attention Sequence Modeling and Test-Time Multi-Hop Reasoning},
-  author  = {<Your Name>},
+  author  = {Wong, Sze Lam},
   journal = {arXiv preprint},
   year    = {2026}
 }

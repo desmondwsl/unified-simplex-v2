@@ -328,8 +328,8 @@ Within each chunk $c \in \{0, \dots, n_{\text{chunks}}-1\}$, let $\gamma_{c, \ta
   d_{\text{in}} &= \exp(\gamma_{c, \tau}), &
   d_{\text{out}} &= \exp(\gamma_{c, C-1} - \gamma_{c, \tau}), &
   \mathrm{cd}_c &= \exp(\gamma_{c, C-1}), \\
-  e_{\text{pos}} &= \exp\!\big(\mathrm{clamp}(\gamma_{c, \tau} - \gamma_{\text{mid}}, -15, 15)\big), &
-  e_{\text{neg}} &= \exp\!\big(\mathrm{clamp}(\gamma_{\text{mid}} - \gamma_{c, \tau}, -15, 15)\big). & &
+  e_{\text{pos}} &= \exp\!\big(\mathrm{clamp}(\gamma_{c, \tau} - \gamma_{\text{mid}}, -15, 15)\big), \nonumber \\
+  e_{\text{neg}} &= \exp\!\big(\mathrm{clamp}(\gamma_{\text{mid}} - \gamma_{c, \tau}, -15, 15)\big).
 \end{align}
 For any query $q = z \oslash (m_t + \epsilon)$ inside chunk $c$, the exact causal state readout $q^\top S_t$ (and identically $q^\top U_t$) decomposes into an \textbf{inter-chunk} boundary term and a \textbf{causal intra-chunk} term:
 \begin{equation}
@@ -366,11 +366,12 @@ We evaluate \texttt{UnifiedSimplexV2} across a multi-gate validation roadmap aga
 
 We first verify whether a pure $0\%$-attention model can simultaneously solve verbatim key-value retrieval (Multi-Query Associative Recall, MQAR~\cite{arora2023zoology}) and out-of-distribution multi-hop graph traversal (Pointer Chasing with distractor roots). Table~\ref{tab:gate1} summarizes the results. Earlier Stage 1D ablations confirmed that aligning keys, values, and queries onto the shared simplex $\Delta^K$ triggered a symbolic phase transition, jumping from $\sim 52\%$ (misaligned Stage 1C) to $100\%$ on OOD Depth-6 Pointer Chasing (where RoPE scored $14.7\%$).
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \caption{Gate 1 synthetic recall (MQAR) and out-of-distribution (OOD) multi-hop depth extrapolation. MQAR focuses on verifying $0\%$-attention selective-overwrite capacity across $4\times$ length and $2\times$ density shifts.}
 \label{tab:gate1}
 \small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lccc@{}}
 \toprule
 \textbf{Synthetic Benchmark} & \textbf{RoPE ($100\%$ Attn)} & \textbf{SimplexV2 ($0\%$ Attn)} & \textbf{Key Finding} \\
@@ -383,7 +384,7 @@ Pointer Chasing OOD Depth 4 & 13.3\% & \textbf{98.0\%} & $+84.7\%$ via test-time
 Pointer Chasing OOD Depth 8 & 11.7\% & \textbf{86.3\%} & Extrapolates cleanly past train depth \\
 Pointer Chasing OOD Depth 16 & 3.3\% & \textbf{34.0\%} & $\mathbf{10.3\times}$ higher at unseen Depth 16 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \subsection{Stage 3B Ablation (33M) and Gate 2 Token-Matched Scaling (124M)}
@@ -392,11 +393,12 @@ At the $33\text{M}$ scale ($50\text{M}$ FineWeb-Edu tokens), upgrading from a pu
 
 Scaling to $124\text{M}$ parameters (Gate 2, $2{,}000$ steps, $32.8\text{M}$ FineWeb-Edu tokens, trained at $N=512$ with $T \in \{2, 3\}$), \texttt{UnifiedSimplexV2} widens its relative advantage over \texttt{transformer\_rope} across every context length (Table~\ref{tab:gate2}) and every training checkpoint (Table~\ref{tab:gate2_curve}).
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \caption{Gate 2 token-matched scaling scoreboard at $124\text{M}$ parameters ($32.8\text{M}$ FineWeb-Edu tokens).}
 \label{tab:gate2}
 \small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
 \textbf{Model ($124\text{M}$)} & \textbf{Attn \%} & \textbf{Params} & \textbf{PPL 512} & \textbf{PPL 1024} & \textbf{PPL 2048} & \textbf{Margin vs.\ RoPE} \\
@@ -404,7 +406,7 @@ Scaling to $124\text{M}$ parameters (Gate 2, $2{,}000$ steps, $32.8\text{M}$ Fin
 \texttt{transformer\_rope} & 100\% & 123.59M & 369.14 & 403.38 & 484.76 & Baseline \\
 \textbf{\texttt{UnifiedSimplexV2} ($T=2$)} & \textbf{0\%} & \textbf{123.57M} & \textbf{292.17} & \textbf{278.91} & \textbf{279.11} & \textbf{$-$76.97 / $-$124.47 / $-$205.65} \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \begin{table}[h]
@@ -442,11 +444,12 @@ Crucially, \textbf{test-time PGD gains scale positively with model size}: enabli
 
 Using CUDA-Graph-captured $O(1)$ \texttt{forward\_step(x\_t, S, U, m)} decoding, \texttt{UnifiedSimplexV2} maintains a flat $0.25\text{ ms/tok}$ latency and constant $0.76\text{ MB}$ cache footprint across all context lengths, while FlashAttention-2 RoPE degrades linearly in both latency and VRAM (Table~\ref{tab:decode} and Figure~\ref{fig:scaling}b).
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \caption{Gate 3B autoregressive decoding latency and cache VRAM across context lengths.}
 \label{tab:decode}
 \small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lccc@{}}
 \toprule
 \textbf{Context Length ($N$)} & \textbf{RoPE Latency (VRAM)} & \textbf{SimplexV2 Latency (VRAM)} & \textbf{Speedup / VRAM Savings} \\
@@ -455,7 +458,7 @@ $N = 1{,}024$ & $0.208\text{ ms/tok}$ ($12\text{ MB}$) & $0.249\text{ ms/tok}$ (
 $N = 4{,}096$ & $0.663\text{ ms/tok}$ ($48\text{ MB}$) & \textbf{0.248 ms/tok} (\textbf{0.76 MB}) & \textbf{2.67$\times$ faster} / \textbf{63.2$\times$ less VRAM} \\
 $N = 32{,}768$ & $6.145\text{ ms/tok}$ ($384\text{ MB}$) & \textbf{0.250 ms/tok} (\textbf{0.76 MB}) & \textbf{24.59$\times$ faster} / \textbf{505.3$\times$ less VRAM} \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 % ---------------- FIGURE 2: PGFPLOTS SCALING CURVES ----------------
@@ -534,7 +537,7 @@ $N = 32{,}768$ & $6.145\text{ ms/tok}$ ($384\text{ MB}$) & \textbf{0.250 ms/tok}
 \label{fig:scaling}
 \end{figure}
 
-\subsection{Gates 3C--3E: Wall-Clock Compute-Matched Pretraining Crossover ($N=512 \to 8192$)}
+\subsection{Gates 3C--3E: Wall-Clock Compute-Matched Pretraining Crossover (\texorpdfstring{$N=512 \to 8192$}{N=512 to 8192})}
 
 A central systems critique of linear-attention architectures is that token-matched wins can vanish under \textbf{equal GPU wall-clock time} if custom kernels trail heavily tuned FlashAttention-2 assembly. We systematically closed this gap on a single NVIDIA L4 GPU ($124\text{M}$ params, $16{,}384$ tokens/step, $600\text{s}$ equal training budget per model; Figure~\ref{fig:scaling}a):
 
@@ -709,11 +712,12 @@ Ring / MiniMax Contributors.
 
 Table~\ref{tab:hparams} summarizes the exact architectural, optimization, and hardware settings used across all $124\text{M}$-parameter FineWeb-Edu validation gates. Both \texttt{transformer\_rope} and \texttt{UnifiedSimplexV2} share identical batch token budgets ($16{,}384$ tokens/step), optimizer settings, WSD learning rate schedules, and fixed validation batches.
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering
 \caption{Hyperparameters and training configurations for Gates 2, 3C, 3D, and 3E ($124\text{M}$ scale).}
 \label{tab:hparams}
 \small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lcccc@{}}
 \toprule
 \textbf{Hyperparameter} & \textbf{Gate 2} & \textbf{Gate 3C} & \textbf{Gate 3D} & \textbf{Gate 3E} \\
@@ -733,7 +737,7 @@ Optimizer / Peak LR & AdamW / $6\times 10^{-4}$ & AdamW / $6\times 10^{-4}$ & Ad
 WSD Schedule & 5\% / 75\% / 20\% & 5\% / 75\% / 20\% & 5\% / 75\% / 20\% & 5\% / 75\% / 20\% \\
 Precision / Compile & BF16 / Partial & BF16 / Full & BF16 / Full & BF16 / Full \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \section{Fused Triton Kernel Pseudocode}
