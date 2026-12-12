@@ -2,7 +2,7 @@
 
 **Row-Stochastic Concept Simplex Operators for 0%-Attention Sequence Modeling and Test-Time Multi-Hop Reasoning**
 
-**Author:** WONG SZE LAM (The Chinese University of Hong Kong)  
+**Author:** WONG SZE LAM  
 **Paper:** [PDF (`paper/main.pdf`)](paper/main.pdf) | [LaTeX Source (`paper/main.tex`)](paper/main.tex)
 
 `UnifiedSimplexV2` is a **0%-attention, $O(1)$-memory** sequence architecture that replaces softmax self-attention with a learned, causal, row-stochastic Markov transition operator $S_t \in \mathbb{R}^{K \times K}$ over a shared concept probability simplex $\Delta^K$. Inside every layer, the model runs $T$ parallel steps of damped Personalized PageRank / Mirror Descent with a strict $L_1$ Banach contraction guarantee ($L = 1 - \eta\alpha < 1$), enabling native test-time reasoning depth scaling without emitting extra Chain-of-Thought tokens.
